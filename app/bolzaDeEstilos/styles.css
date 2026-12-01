@@ -11110,3 +11110,158 @@ body { background: var(--bg); }
 .docs-narrow .docs-home-drop { flex-wrap: wrap; }
 .docs-narrow .docs-home-row > span:last-child { display: none; }
 .docs-narrow .docs-read { padding: 24px 18px 80px; }
+
+/* ---- PDF (Documents v2, etapa 2): la pastilla de página / zoom y las miniaturas ---- */
+.doc-pdf-col { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; position: relative; }
+/* align-items:flex-start + margin auto en cada página (.doc-pdf-pagewrap): con `center`, una
+   página más ancha que el visor (zoom > 100%) se cortaba por la izquierda */
+.doc-pdf-scroller {
+  flex: 1; overflow: auto; background: var(--bg); display: flex; flex-direction: column; align-items: flex-start;
+  gap: 18px; padding: 24px 12px 96px; /* abajo: lugar para la pastilla */
+}
+.doc-pdf-tbar {
+  position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 6;
+  display: flex; align-items: center; gap: 4px; padding: 6px 8px; white-space: nowrap;
+  border: 1px solid rgba(255,255,255,.1); border-radius: 14px;
+  background: rgba(18,20,26,.86); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 16px 40px rgba(0,0,0,.5); color: var(--text); font: 12.5px var(--font-ui);
+}
+.doc-pdf-spacer { display: none; }
+.doc-pdf-sep { width: 1px; height: 18px; margin: 0 4px; background: var(--border-strong); flex: 0 0 auto; }
+.doc-pdf-btn {
+  height: 30px; min-width: 30px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 0; border-radius: 8px; background: transparent; color: var(--text-secondary);
+  font: 500 12.5px var(--font-ui); cursor: pointer; flex: 0 0 auto;
+}
+.doc-pdf-btn:hover { background: rgba(255,255,255,.08); color: var(--text); }
+.doc-pdf-btn.is-on { background: rgba(91,124,255,.18); color: var(--text); }
+.doc-pdf-page-in {
+  width: 38px; height: 26px; box-sizing: border-box; text-align: center; padding: 0 4px;
+  border: 1px solid var(--border-strong); border-radius: 7px; background: var(--bg); color: var(--text);
+  font: 500 12.5px var(--font-ui); outline: none;
+}
+.doc-pdf-page-in:focus { border-color: #5b7cff; }
+.doc-pdf-total { min-width: 30px; color: var(--text-muted); }
+.doc-pdf-zoomlbl { min-width: 46px; text-align: center; border-radius: 5px; transition: color .15s, background .15s; }
+.doc-pdf-thumbs {
+  flex: 0 0 auto; width: 150px; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 12px;
+  padding: 16px 10px 96px; box-sizing: border-box;
+  background: rgba(18,20,26,.7); border-right: 1px solid rgba(255,255,255,.06);
+}
+.doc-pdf-thumbwrap { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; padding: 4px; border-radius: 6px; }
+.doc-pdf-thumbwrap canvas { border-radius: 3px; outline: 2px solid transparent; outline-offset: 2px; }
+.doc-pdf-thumbwrap.is-on canvas { outline-color: #5b7cff; box-shadow: 0 0 0 6px rgba(91,124,255,.18) !important; }
+.doc-pdf-thumbnum { font-size: 11px; color: var(--text-muted); }
+.doc-pdf-thumbwrap.is-on .doc-pdf-thumbnum { color: var(--text); }
+/* el tick Dark de la barra: en la compu lo reemplaza «Dark pages» de la pastilla; en el ☰
+   del celular sigue (ahí la pastilla no tiene lugar para él) */
+.docs-bar .docs-dark { display: none !important; }
+.docs-narrow.docs-menu-open .docs-bar .docs-dark:not([style*="none"]) { display: inline-flex !important; }
+
+/* celular: la fila de arriba de siempre (el ☰ entra acá), sin la pastilla */
+.docs-narrow .doc-pdf-tbar {
+  position: static; transform: none; border: 0; border-bottom: 1px solid rgba(255,255,255,.06); border-radius: 0;
+  background: var(--bg); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 5px 8px; flex: 0 0 auto;
+}
+.docs-narrow .doc-pdf-spacer { display: block; flex: 1; }
+.docs-narrow .doc-pdf-sep, .docs-narrow .doc-pdf-dark, .docs-narrow .doc-pdf-nav { display: none; }
+.docs-narrow .doc-pdf-scroller { padding: 14px 8px 24px; }
+
+/* Annotate: la barra de herramientas como pastilla centrada */
+.pdfa-tools {
+  flex: 0 0 auto; align-self: center; display: flex; align-items: center; gap: 6px; margin: 12px 16px 0;
+  max-width: calc(100% - 32px); padding: 6px; box-sizing: border-box;
+  border: 1px solid var(--border); border-radius: 12px; background: rgba(23,26,33,.92); font: 12.5px var(--font-ui);
+}
+.pdfa-tool {
+  flex: 0 0 auto; height: 30px; display: inline-flex; align-items: center; gap: 7px; padding: 0 12px;
+  border: 0; border-radius: 8px; background: transparent; color: var(--text-secondary); font: 500 12.5px var(--font-ui); cursor: pointer;
+}
+.pdfa-tool:hover { background: rgba(255,255,255,.07); color: var(--text); }
+.pdfa-tool.is-on { background: rgba(91,124,255,.18); color: var(--text); }
+.pdfa-sep { width: 1px; height: 20px; background: var(--border-strong); flex: 0 0 auto; }
+.pdfa-hint { flex: 1 1 auto; min-width: 0; padding: 0 8px; color: var(--text-muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .2s; }
+.pdfa-hint.is-flash { color: #8aa5ff; }
+.docs-narrow .pdfa-hint, .docs-narrow .pdfa-sep { display: none; }
+
+/* Pages: el organizador de páginas */
+.doc-pdf-pages-head {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 10px 16px;
+  border-bottom: 1px solid rgba(255,255,255,.06); color: var(--text-muted); font: 12.5px var(--font-ui);
+}
+.doc-pdf-pages-head > span { flex: 1; min-width: 0; line-height: 1.4; }
+.doc-pdf-tiles { flex: 1; overflow: auto; display: flex; flex-wrap: wrap; gap: 18px; padding: 24px; align-content: flex-start; justify-content: center; }
+.doc-pdf-tile {
+  flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--surface); transition: border-color .15s;
+}
+.doc-pdf-tile:hover { border-color: var(--border-strong); }
+.doc-pdf-tile-ctl { display: flex; align-items: center; gap: 4px; }
+.doc-pdf-tile-ctl input { accent-color: var(--accent); margin: 0 4px 0 0; }
+.doc-pdf-tile-btn {
+  width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; padding: 0;
+  border: 1px solid var(--border-strong); border-radius: 7px; background: var(--bg); color: var(--text-secondary); cursor: pointer;
+}
+.doc-pdf-tile-btn:hover { color: var(--text); border-color: #4a5060; }
+.doc-pdf-tile-btn.is-danger { color: var(--danger); border-color: var(--danger); }
+.doc-pdf-tile-n { margin-left: 4px; font-size: 11px; color: var(--text-muted); }
+
+/* «New document»: tipos agrupados, extensión al lado del nombre y la carpeta */
+.qz-modal.docs-new-modal { width: min(600px, calc(100vw - 24px)); }
+.docs-new-group { margin: 0 0 14px; padding: 0; border: 0; min-width: 0; }
+.docs-new-group legend { padding: 0 0 8px; font: 600 11px var(--font-ui); letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+.docs-new-modal .docs-new-types { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.docs-new-modal .docs-new-card {
+  display: flex; flex-direction: row; align-items: center; gap: 10px; padding: 12px; min-width: 0;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--surface-el); color: var(--text); text-align: left; cursor: pointer;
+}
+.docs-new-modal .docs-new-card:hover { border-color: #4a5060; background: var(--surface2); }
+.docs-new-modal .docs-new-card.is-on { border-color: #5b7cff; background: rgba(91,124,255,.12); box-shadow: 0 0 0 3px rgba(91,124,255,.14); color: var(--text); }
+.docs-new-modal .docs-new-card[data-type="other"] { border-style: dashed; background: transparent; }
+.docs-new-card-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.docs-new-modal .docs-new-card b { font: 600 13px var(--font-ui); }
+.docs-new-modal .docs-new-card-txt > span { font: 11.5px var(--font-ui); color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.docs-new-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; margin-top: 4px; }
+.docs-new-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.docs-new-namebox { position: relative; display: block; }
+.docs-new-namebox input { width: 100%; box-sizing: border-box; padding-right: 64px; }
+.docs-new-suffix { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font: 13px var(--font-mono); pointer-events: none; }
+.docs-new-field select { width: 100%; box-sizing: border-box; }
+.docs-new-keys { flex: 1; color: var(--text-muted); font: 12px var(--font-ui); }
+@media (max-width: 560px) {
+  .docs-new-modal .docs-new-types { grid-template-columns: minmax(0, 1fr); }
+  .docs-new-row { grid-template-columns: minmax(0, 1fr); }
+  .docs-new-keys { display: none; }
+}
+
+/* ---- celular (Documents v2): la barra de acciones abajo y filas para el dedo ---- */
+.docs-dock { display: none; }
+.docs-narrow:not(.docs-side-open) .docs-dock.has-doc {
+  position: absolute; left: 10px; right: 10px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 7;
+  display: grid; gap: 4px; padding: 6px;
+  border: 1px solid rgba(255,255,255,.1); border-radius: 18px;
+  background: rgba(18,20,26,.9); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  box-shadow: 0 16px 40px rgba(0,0,0,.55);
+}
+.docs-dock-btn {
+  height: 52px; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  border: 0; border-radius: 12px; background: transparent; color: var(--text-secondary); font: 500 11px var(--font-ui); cursor: pointer;
+}
+.docs-dock-btn > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.docs-dock-btn.is-on { background: rgba(91,124,255,.18); color: var(--text); }
+.docs-dock-btn:disabled { opacity: .4; }
+/* lo que se lee no queda debajo de la barra */
+.docs-narrow .docs-read { padding-bottom: 110px; }
+.docs-narrow .doc-pdf-scroller { padding-bottom: 96px; }
+.docs-narrow .docs-editarea { padding-bottom: 96px; }
+.docs-narrow .docs-row { min-height: 48px; }
+.docs-narrow .docs-row-meta { display: none; }
+.docs-narrow .docs-head { padding: 14px 14px 8px; }
+.docs-narrow .docs-new-btn { height: 46px; font-size: 15px; }
+.docs-narrow .docs-search-input { height: 44px; font-size: 15px; }
+.docs-narrow .docs-search > svg { top: 15px; }
+.docs-narrow .docs-search kbd { display: none; }
+.docs-narrow .docs-icon-btn { width: 40px; height: 40px; }
+.docs-dock-btn.is-primary { background: linear-gradient(180deg, #5b7cff, #3d5cf0); color: #fff; }
+/* la regla vieja `.docs-new-card span` (texto chico gris) no puede pisar la etiqueta de tipo */
+.docs-new-modal .docs-new-card .docs-badge { font: 600 9.5px var(--font-mono); letter-spacing: .04em; }
